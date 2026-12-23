@@ -93,3 +93,6 @@ if ($('still')) {
   show(own ?? location.hash.slice(1));
   if (!own) addEventListener('hashchange', () => list.some(s => s.id === location.hash.slice(1)) && show(location.hash.slice(1)));
 }
+// المحتوى بيكمل بعد التحميل، فبننزل للقسم اللي في اللينك (#list أو #compare) بعد ما الطول يثبت
+const jump = () => { const t = location.hash && $(location.hash.slice(1)); if (t) t.scrollIntoView({ behavior: 'instant' }); };
+jump(); if (document.readyState !== 'complete') addEventListener('load', jump, { once: true });
