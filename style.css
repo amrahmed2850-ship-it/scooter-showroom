@@ -72,6 +72,7 @@ h3{font:700 1.15rem/1.5 Alexandria,Tahoma,sans-serif}
 .grid{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.8rem clamp(.8rem,2vw,1.4rem);margin-top:1.4rem}
 .card a{display:block;text-decoration:none}.shot{display:block;border-radius:9px;padding:.7rem;margin-bottom:.6rem}.shot img{display:block;width:100%;height:auto;aspect-ratio:7/5;object-fit:contain;transition:transform .3s}.card a:hover img{transform:scale(1.05)}
 .card strong{display:block;font-size:1.08rem;line-height:1.4}.sub{display:block;color:#4b4f57;font-size:.95rem}.cost{display:block;font:700 1.2rem/1.6 Alexandria,Tahoma,sans-serif}.cost small{font:500 .85rem "IBM Plex Sans Arabic",Tahoma,sans-serif}
+.notice{background:var(--ink);color:#fff;text-align:center;padding:.45rem 1rem;font-weight:500}#rest{max-width:20rem;margin:2rem auto 0}.logo img{width:52px;height:52px;object-fit:cover;border-radius:50%}
 .none{padding:2rem 0;font-weight:500}.none button{text-decoration:underline;font-weight:600;min-height:44px}
 .plain .shelf{padding-top:2.5rem}.crumbs{color:#4b4f57;margin-bottom:.8rem}.crumbs a{display:inline-block;padding:.3rem 0}
 .rows,.full{margin-top:3rem;text-align:start}.full{margin-top:1.4rem;max-width:760px}.rows caption{text-align:start;font:700 1.15rem/1.5 Alexandria,Tahoma,sans-serif;padding-bottom:.6rem}.rows td,.rows th,.full td,.full th{text-align:start}.rows thead th{color:#4b4f57}.rows tbody th{font-weight:600;color:inherit}.full th{width:38%}

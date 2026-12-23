@@ -1,13 +1,13 @@
 // node build.mjs → بيولّد كل صفحات الموقع من shop.js وjs/data.js. متعدّلش ملفات الـHTML بإيدك.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
-import { stockOf, num, motor, rangeOf, searchText, FUEL, CHECKED } from './js/data.js'; import { PHOTOS, pic } from './js/photos.js'; import { content, ELECTRIC_LICENSE } from './content.mjs';
+import { stockOf, num, motor, rangeOf, searchText, FUEL, CHECKED, priceWord, NOPRICE, byPrice } from './js/data.js'; import { PHOTOS, pic } from './js/photos.js'; import { content, ELECTRIC_LICENSE } from './content.mjs';
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const w = {}; vm.runInNewContext(readFileSync('shop.js', 'utf8'), { window: w }); const S = w.SHOP, list = stockOf(S);
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), abs = p => new URL(p, S.url).href;
-const path = s => `scooters/${s.slug}/`, tint = s => `color-mix(in oklab,${PHOTOS[s.id][0].paint} 34%,#e9e7e1)`, full = s => `${s.ar}${/كهرباء/.test(s.ar) || s.fuel === 'petrol' ? '' : ' كهرباء'}${s.ar.includes(s.cc) ? '' : ` ${motor(s)}`}`;
-const cheap = f => list.filter(s => s.fuel === f).sort((a, b) => a.price - b.price), of = f => list.filter(s => s.fuel === f);
+const path = s => `scooters/${s.slug}/`, tint = s => `color-mix(in oklab,${PHOTOS[s.id][0].paint} 34%,var(--base,#e9e7e1))`, full = s => `${s.ar}${/كهرباء/.test(s.ar) || s.fuel === 'petrol' ? '' : ' كهرباء'}${s.ar.includes(s.cc) || !motor(s) ? '' : ` ${motor(s)}`}`;
+const cheap = f => list.filter(s => s.fuel === f).sort(byPrice()), of = f => list.filter(s => s.fuel === f);
 const kinds = ['electric', 'petrol'].filter(f => of(f).length);
-const egp = n => `${num(n)} <small>جنيه</small>`, priceWord = s => s.own ? 'سعر المعرض' : 'سعر استرشادي';
+const egp = n => n ? `${num(n)} <small>جنيه</small>` : NOPRICE, sub = s => [FUEL[s.fuel], motor(s)].filter(Boolean).join(' · ');
 
 // ---------- أجزاء مشتركة ----------
 const page = ({ dir, title, desc, img, ld, body, id = '', extra = '' }) => {
@@ -21,20 +21,20 @@ const page = ({ dir, title, desc, img, ld, body, id = '', extra = '' }) => {
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2314161a' stroke-width='7'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="${root}style.css">
+<link rel="stylesheet" href="${root}style.css">${S.theme ? `\n<link rel="stylesheet" href="${root}${S.theme}">` : ''}
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>
 </head>
 <body data-root="${root}"${id && ` data-id="${id}"`}${extra}>
 <a class="skip" href="#main">عدّي للمحتوى</a>
-<header><a class="logo" href="${root || './'}">${esc(S.name)}</a>
+${S.notice ? `<p class="notice">${esc(S.notice)}</p>\n` : ''}<header><a class="logo" href="${root || './'}">${S.logo ? `<img src="${root}${S.logo}" alt="" width="52" height="52">` : ''}${esc(S.name)}</a>
 <form class="find" id="find" role="search" action="${root || './'}#list"><label class="sr" for="q">ابحث باسم السكوتر</label><input id="q" name="q" type="search" placeholder="ابحث بالاسم: فيسبا، جيت، كهرباء" autocomplete="off"><button>بحث</button><div class="hits" id="hits" hidden></div></form>
 <nav aria-label="أقسام الموقع">${kinds.map(f => `<a href="${root}${f}/"${dir === `${f}/` ? ' aria-current="page"' : ''}>${FUEL[f]}</a>`).join('')}<a class="wide" href="${root}#compare">قارن</a><a href="#visit">زورنا</a></nav></header>
 <main id="main">
 ${body(root)}
 </main>
 <footer id="visit"><div class="foot">
-<div class="shop"><h2>${esc(S.name)}</h2><p>${esc(S.city)}، ${esc(S.address)}</p><p>${esc(S.hours)}</p><button class="cta" id="hello">كلّمنا على واتساب</button>${contact && `<div class="links">${contact}</div>`}</div>
-${kinds.map(f => `<nav class="${f}" aria-label="سكوترات ${FUEL[f]}"><h3><a href="${root}${f}/">سكوتر ${FUEL[f]}</a></h3>${cheap(f).map(s => `<a href="${root}${path(s)}">${s.ar}</a>`).join('')}</nav>`).join('\n')}
+<div class="shop"><h2>${esc(S.name)}</h2>${S.slogan ? `<p class="slogan">${esc(S.slogan)}</p>` : ''}${(S.branches ?? [`${S.city}، ${S.address}`]).map(b => `<p>${esc(b)}</p>`).join('')}<p>${esc(S.hours)}</p><button class="cta" id="hello">كلّمنا على واتساب</button>${contact && `<div class="links">${contact}</div>`}</div>
+${kinds.map(f => `<nav class="${f}" aria-label="سكوترات ${FUEL[f]}"><h3><a href="${root}${f}/">سكوتر ${FUEL[f]}</a></h3>${of(f).slice(0, 8).map(s => `<a href="${root}${path(s)}">${s.ar}</a>`).join('')}${of(f).length > 8 ? `<a class="all" href="${root}${f}/">كل الـ${of(f).length} موديل</a>` : ''}</nav>`).join('\n')}
 <nav aria-label="معلومات ومساعدة"><h3>معلومات تهمك</h3>${help.map(([d, t]) => `<a href="${root}${d}"${dir === d ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
 </div><p class="fine legal">${legal}</p><p class="fine">الأسعار استرشادية وآخر مراجعة ليها ${CHECKED}. الصور للعرض التجريبي وحقوقها لأصحابها، واللون والتفاصيل ممكن تختلف عن الموجود في المعرض. أسماء الماركات ملك أصحابها.</p></footer>
 <dialog id="dlg"><h2>رسالة الواتساب</h2><p>ده موقع تجريبي. لما تحط رقم المعرض، الزرار هيفتح واتساب بالرسالة دي جاهزة:</p><blockquote id="msg"></blockquote><form method="dialog"><button class="cta">تمام</button></form></dialog>
@@ -45,9 +45,10 @@ ${kinds.map(f => `<nav class="${f}" aria-label="سكوترات ${FUEL[f]}"><h3><
 };
 const out = (t, href) => `<a class="out" href="${esc(href)}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
 const contact = `${S.phones.map(p => out(`اتصل <bdi>${p}</bdi>`, `tel:${p}`)).join('')}${S.map ? out('المكان على الخريطة', S.map) : ''}${Object.entries({ tiktok: 'تيك توك', facebook: 'فيسبوك', instagram: 'إنستجرام' }).filter(([k]) => S.social[k]).map(([k, t]) => out(t, S.social[k])).join('')}`;
-const card = (s, root) => `<li class="card" data-fuel="${s.fuel}" data-price="${s.price}" data-s="${esc(searchText(s))}"><a href="${root}${path(s)}"><span class="shot" style="background:color-mix(in oklab,${PHOTOS[s.id][0].paint} 34%,#d6d3c9)"><img src="${root}photos/t/${pic(s.id)}.webp" alt="${esc(`سكوتر ${full(s)}`)}" width="560" height="400" loading="lazy"></span><strong>${s.ar}</strong><span class="sub">${FUEL[s.fuel]} · ${motor(s)}</span><span class="cost">${egp(s.price)}</span></a></li>`;
+const card = (s, root) => `<li class="card" data-fuel="${s.fuel}" data-price="${s.price ?? ''}" data-s="${esc(searchText(s))}"><a href="${root}${path(s)}"><span class="shot" style="background:color-mix(in oklab,${PHOTOS[s.id][0].paint} 34%,var(--shot,#d6d3c9))"><img src="${root}photos/t/${pic(s.id)}.webp" alt="${esc(`سكوتر ${full(s)}`)}" width="560" height="400" loading="lazy"></span><strong>${s.ar}</strong><span class="sub">${sub(s)}</span><span class="cost">${egp(s.price)}</span></a></li>`;
 const grid = (items, root, fuels) => `<div class="bar">${fuels ? `<div class="seg" id="fuel" role="group" aria-label="نوع السكوتر"><button data-f="" aria-pressed="true">الكل</button><button data-f="electric" aria-pressed="false">كهرباء</button><button data-f="petrol" aria-pressed="false">بنزين</button></div>` : ''}<label for="sort">الترتيب</label><select id="sort">${fuels === false ? '' : '<option value="">ترتيب المعرض</option>'}<option value="1">من الأقل سعرًا</option><option value="-1">من الأغلى سعرًا</option></select><p id="count" role="status">${items.length} سكوتر</p></div>
 <ul class="grid" id="grid">${items.map(s => card(s, root)).join('\n')}</ul>
+<button class="cta" id="rest" hidden>اعرض الباقي</button>
 <p class="none" id="none" hidden>مفيش سكوتر بالاسم ده. <button id="clear">اعرض الكل</button></p>`;
 const stage = (s, root, home) => `<section class="stage${home ? ' home' : ''}" style="--tint:${tint(s)}" aria-label="عرض السكوتر">
 <p class="ghost" id="ghost" dir="ltr" aria-hidden="true" style="--n:${Math.max(s.name.length, 6)}">${s.name}</p>
@@ -73,7 +74,7 @@ const site = { '@type': 'WebSite', '@id': abs('#site'), name: S.name, url: S.url
 const LICENSE = { petrol: 'أيوه. سكوتر البنزين بيترخّص في المرور كموتوسيكل ومحتاج رخصة قيادة.', electric: ELECTRIC_LICENSE };
 
 // ---------- الرئيسية ----------
-const [e0, p0] = [cheap('electric')[0], cheap('petrol')[0]], far = of('electric').filter(s => s.range).sort((a, b) => b.range[1] - a.range[1])[0], says = s => `${full(s)} بسعر ${s.own ? '' : 'استرشادي '}${num(s.price)} جنيه`;
+const [e0, p0] = [cheap('electric')[0], cheap('petrol')[0]], far = of('electric').filter(s => s.range).sort((a, b) => b.range[1] - a.range[1])[0], says = s => `${full(s)} بسعر ${s.own ? '' : 'استرشادي '}${num(s.price)} جنيه${s.py ? ` (قايمة ${s.py})` : ''}`;
 const homeQs = [
   ...(e0 ? [['أرخص سكوتر كهرباء بكام؟', `أرخص سكوتر كهرباء عندنا ${says(e0)}، حسب مراجعة ${CHECKED}.`]] : []),
   ...(p0 ? [['أرخص سكوتر بنزين بكام؟', `أرخص سكوتر بنزين عندنا ${says(p0)}، حسب مراجعة ${CHECKED}.`]] : []),
@@ -90,17 +91,17 @@ page({ dir: '', title: `سكوترات للبيع في ${S.city} كهرباء و
 <section class="wrap shelf" id="list"><h2>كل السكوترات</h2>${grid(list, root, e0 && p0 ? true : null)}</section>
 <section class="wrap" id="compare"><h2>حطهم جنب بعض</h2><p class="lead">اختار موديلين وشوف الفرق في السعر والمواصفات.</p>
 <div class="duo"><div><label for="a">الأول</label><select id="a"></select><img id="ia" alt="" width="560" height="400" loading="lazy"></div><div><label for="b">التاني</label><select id="b"></select><img id="ib" alt="" width="560" height="400" loading="lazy"></div></div><table id="table"></table></section>
-${pay()}
+${list.some(s => s.price) ? pay() : ''}
 ${reviews}` });
 
 // ---------- كهرباء / بنزين ----------
 for (const f of ['electric', 'petrol']) {
-  rmSync(f, { recursive: true, force: true }); const items = cheap(f); if (!items.length) continue; const [lo, hi] = [items[0], items.at(-1)], t = FUEL[f];
+  rmSync(f, { recursive: true, force: true }); const items = cheap(f); if (!items.length) continue; const [lo, hi] = [items[0], items.findLast(s => s.price) ?? items[0]], t = FUEL[f];
   const intro = f === 'electric' ? `${items.length} سكوتر كهرباء من ${num(lo.price)} لـ${num(hi.price)} جنيه. الأرخص ${lo.ar}، والأبعد في الشحنة ${far.ar}: ${rangeOf(far)}.` : `${items.length} سكوتر بنزين من ${num(lo.price)} لـ${num(hi.price)} جنيه. الأرخص ${lo.ar}، والأقوى ${[...items].sort((a, b) => (b.hp ?? 0) - (a.hp ?? 0))[0].ar}.`;
   page({ dir: `${f}/`, title: `سكوتر ${t} للبيع في ${S.city}: الأسعار والمواصفات | ${S.name}`, desc: `${intro} صور ومواصفات كاملة وحساب القسط.`, img: pic(lo.id), extra: ' class="plain"',
     ld: [site, crumbs([`سكوتر ${t}`, `${f}/`]), itemList(`سكوتر ${t} في ${S.city}`, items)],
     body: root => `<section class="wrap shelf" id="list"><nav class="crumbs" aria-label="مسار الصفحة"><a href="${root}">الرئيسية</a> / <span>سكوتر ${t}</span></nav><h1>سكوتر ${t} في ${esc(S.city)}</h1><p class="lead">${intro}</p>${grid(items, root, false)}
-<table class="rows"><caption>أسعار ومواصفات سكوتر ${t}، ${CHECKED}</caption><thead><tr><th scope="col">الموديل</th><th scope="col">السعر</th><th scope="col">الموتور</th><th scope="col">${f === 'electric' ? 'المدى' : 'القوة'}</th></tr></thead><tbody>${items.map(s => `<tr><th scope="row"><a href="${root}${path(s)}">${s.ar}</a></th><td>${num(s.price)} جنيه</td><td>${motor(s)}</td><td>${(f === 'electric' ? rangeOf(s) : s.hp && `${s.hp} حصان`) || 'اسأل المعرض'}</td></tr>`).join('')}</tbody></table></section>` });
+<table class="rows"><caption>أسعار ومواصفات سكوتر ${t}، ${CHECKED}</caption><thead><tr><th scope="col">الموديل</th><th scope="col">السعر</th><th scope="col">الموتور</th><th scope="col">${f === 'electric' ? 'المدى' : 'القوة'}</th></tr></thead><tbody>${items.map(s => `<tr><th scope="row"><a href="${root}${path(s)}">${s.ar}</a></th><td>${s.price ? `${num(s.price)} جنيه` : NOPRICE}</td><td>${motor(s) || 'اسأل المعرض'}</td><td>${(f === 'electric' ? rangeOf(s) : s.hp && `${s.hp} حصان`) || 'اسأل المعرض'}</td></tr>`).join('')}</tbody></table></section>` });
 }
 
 // ---------- صفحة كل سكوتر ----------
@@ -108,13 +109,14 @@ rmSync('scooters', { recursive: true, force: true });
 for (const s of list) {
   const name = full(s), t = FUEL[s.fuel], word = s.own ? '' : 'الاسترشادي ';
   const rows = [['الماركة', s.brand], ['الموديل', s.name], ['بيشتغل بـ', t], ['الموتور', motor(s)], ['القوة', s.hp && `${s.hp} حصان`], ['السرعة القصوى', s.speed && `${s.speed} كم/س`], ['المدى بالشحنة', rangeOf(s)], ['وقت الشحن', s.charge], ['استهلاك البنزين', s.use && `${s.use} لتر لكل 100 كم`], ['تانك البنزين', s.tank && `${s.tank} لتر`], ['الوزن', s.kg && `${s.kg} كيلو`], ['ارتفاع الكرسي', s.seat && `${s.seat} مم`], ['أقصى حمولة', s.load && `${s.load} كيلو`], ...s.more, ['الألوان في الصور', PHOTOS[s.id].map(c => c.n).join('، ')]].filter(r => r[1]);
-  const qs = [[`سعر ${name} كام؟`, `سعر ${name} ${word}${num(s.price)} جنيه${s.own ? '' : ` حسب مراجعة ${CHECKED}، والسعر النهائي بيتأكد في المعرض`}.`],
+  const qs = [[`سعر ${name} كام؟`, s.price ? `سعر ${name} ${word}${num(s.price)} جنيه${s.own ? '' : ` حسب ${s.py ? `قايمة أسعار ${s.py}` : `مراجعة ${CHECKED}`}، والسعر النهائي بيتأكد في المعرض`}.` : `ملقيناش سعر مصري معلن ومؤكد لـ${name} لحد ${CHECKED}. ابعت للمعرض على واتساب وهيقولك السعر والمتاح.`],
     ...(s.range ? [[`${s.ar} بيمشي كام كيلو بالشحنة؟`, `${rangeOf(s)} بالشحنة الواحدة حسب بيانات البائع، وبيقل مع السرعة العالية والوزن الزيادة.`]] : []), ...(s.charge ? [[`شحن ${s.ar} بياخد قد إيه؟`, `من ${s.charge} للشحنة الكاملة.`]] : []),
     ...(s.use ? [[`${s.ar} بيصرف بنزين قد إيه؟`, `حوالي ${s.use} لتر لكل 100 كيلو، يعني التانك (${s.tank} لتر) يكفي نظريًا حوالي ${num(Math.round(s.tank / s.use * 100 / 10) * 10)} كيلو.`]] : []),
     ...(s.speed ? [[`سرعة ${s.ar} كام؟`, `السرعة القصوى المعلنة لحد ${s.speed} كم/س.`]] : []), [`${s.ar} محتاج رخصة؟`, LICENSE[s.fuel]]];
-  const near = list.filter(x => x !== s).sort((a, b) => (a.fuel !== s.fuel) - (b.fuel !== s.fuel) || Math.abs(a.price - s.price) - Math.abs(b.price - s.price)).slice(0, 4);
+  const far2 = x => s.price && x.price ? Math.abs(x.price - s.price) : 1e7 + (x.kind !== s.kind) * 1e6 + Math.abs((x.cc ?? x.watt ?? 0) - (s.cc ?? s.watt ?? 0));
+  const near = list.filter(x => x !== s).sort((a, b) => (a.fuel !== s.fuel) - (b.fuel !== s.fuel) || far2(a) - far2(b)).slice(0, 4);
   const facts = [s.hp && `${s.hp} حصان`, s.speed && `سرعة ${s.speed} كم/س`, s.range && `مدى ${rangeOf(s)}`, s.tank && `تانك ${s.tank} لتر`].filter(Boolean).slice(0, 3);
-  page({ dir: path(s), id: s.id, title: `سعر ومواصفات سكوتر ${name} | ${S.name}`, desc: `سكوتر ${name} ${s.fuel === 'petrol' ? 'بنزين ' : ''}بسعر ${s.own ? '' : 'استرشادي '}${num(s.price)} جنيه في ${S.city}. ${facts.length ? `${facts.join('، ')}. ` : ''}صور ومواصفات وحساب القسط.`, img: pic(s.id),
+  page({ dir: path(s), id: s.id, title: `سعر ومواصفات سكوتر ${name} | ${S.name}`, desc: `سكوتر ${name} ${s.fuel === 'petrol' ? 'بنزين ' : ''}${s.price ? `بسعر ${s.own ? '' : 'استرشادي '}${num(s.price)} جنيه ` : ''}في ${S.city}. ${facts.length ? `${facts.join('، ')}. ` : ''}${s.price ? 'صور ومواصفات وحساب القسط.' : 'شوف الصور والمواصفات واسأل المعرض عن السعر والمتاح.'}`, img: pic(s.id),
     ld: [site, crumbs([`سكوتر ${t}`, `${s.fuel}/`], [name, path(s)]), { '@type': 'Product', '@id': abs(`${path(s)}#product`), name: `سكوتر ${name}`, alternateName: `${s.brand} ${s.name}`, description: s.about, category: `سكوتر ${t}`, brand: { '@type': 'Brand', name: s.brand }, image: PHOTOS[s.id].flatMap(c => Object.values(c.views)).map(v => abs(`photos/og/${v}.jpg`)), url: abs(path(s)),
       additionalProperty: rows.slice(3).map(([name, value]) => ({ '@type': 'PropertyValue', name, value: String(value) })),
       ...(s.own && !S.demo && { offers: { '@type': 'Offer', price: s.price, priceCurrency: 'EGP', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', url: abs(path(s)), seller: { '@id': abs('#dealer') } } }) }, faqLd(qs)],
@@ -122,7 +124,7 @@ for (const s of list) {
 <section class="wrap about"><nav class="crumbs" aria-label="مسار الصفحة"><a href="${root}">الرئيسية</a> / <a href="${root}${s.fuel}/">سكوتر ${t}</a> / <span>${s.ar}</span></nav><h2>${name}: الخلاصة</h2><p class="lead">${s.about}</p>
 <div class="duo why"><div><h3>يعجبك فيه</h3><ul>${s.good.map(x => `<li>${x}</li>`).join('')}</ul></div><div><h3>خد بالك</h3><ul>${s.note.map(x => `<li>${x}</li>`).join('')}</ul></div></div></section>
 <section class="wrap"><h2>كل المواصفات</h2><table class="full"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table></section>
-${pay(true)}
+${s.price ? pay(true) : ''}
 ${faq(qs)}
 <section class="wrap shelf"><h2>قريب منه</h2><ul class="grid">${near.map(x => card(x, root)).join('\n')}</ul></section>` });
 }
@@ -146,5 +148,5 @@ for (const p of policies) page({ ...info, dir: p.dir, title: `${p.title} | ${S.n
 const urls = ['', ...['electric', 'petrol'].filter(f => of(f).length).map(f => `${f}/`), ...list.map(path), ...help.map(h => h[0]), ...posts.map(p => `blog/${p.slug}/`)], today = new Date().toISOString().slice(0, 10);
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${abs(u)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${abs('sitemap.xml')}\n`);
-writeFileSync('llms.txt', `# ${S.name}\n\n> سكوترات كهرباء وبنزين في ${S.city}، مصر. الأسعار بالجنيه المصري${list.every(s => s.own) ? '' : ' واسترشادية'}، آخر مراجعة ${CHECKED}.${S.demo ? ' الموقع نسخة تجريبية.' : ''}\n\n${['electric', 'petrol'].filter(f => of(f).length).map(f => `## سكوتر ${FUEL[f]}\n\n${cheap(f).map(s => `- [${full(s)} (${s.brand} ${s.name})](${abs(path(s))}): ${num(s.price)} جنيه. ${s.about}`).join('\n')}`).join('\n\n')}\n\n## معلومات ومساعدة\n\n${[...help.map(([d, t]) => [d, t]), ...posts.map(p => [`blog/${p.slug}/`, p.title])].map(([d, t]) => `- [${t}](${abs(d)})`).join('\n')}\n`);
+writeFileSync('llms.txt', `# ${S.name}\n\n> سكوترات كهرباء وبنزين في ${S.city}، مصر. الأسعار بالجنيه المصري${list.every(s => s.own) ? '' : ' واسترشادية'}، آخر مراجعة ${CHECKED}.${S.demo ? ' الموقع نسخة تجريبية.' : ''}\n\n${['electric', 'petrol'].filter(f => of(f).length).map(f => `## سكوتر ${FUEL[f]}\n\n${cheap(f).map(s => `- [${full(s)} (${s.brand} ${s.name})](${abs(path(s))}): ${s.price ? `${num(s.price)} جنيه${s.py ? ` (${s.py})` : ''}` : 'السعر من المعرض'}. ${s.about}`).join('\n')}`).join('\n\n')}\n\n## معلومات ومساعدة\n\n${[...help.map(([d, t]) => [d, t]), ...posts.map(p => [`blog/${p.slug}/`, p.title])].map(([d, t]) => `- [${t}](${abs(d)})`).join('\n')}\n`);
 console.log(`✓ ${urls.length} صفحة`);

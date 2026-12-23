@@ -14,10 +14,12 @@
 
 **متعدّلش ملفات الـHTML بإيدك**: `build.mjs` بيولّدها كلها من `shop.js` و`js/data.js`، ومعاها `sitemap.xml` و`robots.txt` و`llms.txt`.
 
-**إضافة سكوتر**: سطر في `js/data.js`، وصوره (webp 1400×1000 خلفية شفافة) في `photos` ومذكورة في `js/photos.js`، والـ`id` في `stock`. بعدها `uv run --no-project --with pillow python tools/images.py` للصور الصغيرة، ثم build وcheck.
+**إضافة سكوتر**: سطر في `js/more.js` (من غير `price` بيظهر «اسأل عن السعر»، و`py` سنة القايمة لو السعر قديم)، وصوره (webp 1400×1000 خلفية شفافة) في `photos` ومذكورة في `js/photos.js`، والـ`id` في `stock`. بعدها `uv run --no-project --with pillow python tools/images.py` للصور الصغيرة، ثم build وcheck.
 
 **بعد الإطلاق**: اربط دومين، وابعت `sitemap.xml` في Google Search Console وBing Webmaster، واعمل بروفايل Google Business بنفس الاسم والعنوان والرقم. جوجل بيقرا `robots.txt` من أصل الدومين بس، فالملف مالوش تأثير على لينك GitHub.
 
 **الصور**: الحالية من النت وليها أصحاب (`photos/SOURCES.md`). استبدلها بصور المعرض أو خد إذن قبل الإطلاق التجاري.
 
 **التشغيل محليًا**: `python -m http.server 8790`
+
+**هوية معرض تاني**: انسخ الفولدر، وزوّد في `shop.js`: `theme` (ملف CSS ألوان بعد `style.css`)، `logo`، `slogan`، `branches`، `notice` (شريط فوق الموقع). مثال جاهز: `D:\Motion\batal-site`.
