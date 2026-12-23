@@ -24,5 +24,7 @@
 | orbit-w-ql, orbit-k-ql, orbit-r-ql | sym-argentina.com.ar (SYM الأرجنتين) |
 | orbit-g-ql | scooteria.com.au |
 | xroad-g-q, xroad-r-f, xroad-k-q | carbonestore.com |
+| keet-k-*, tank-*, avia-w-q | egscooters.com |
+| lancer-b-ql | marketplace.amanstores.com (أمان) |
 
 الخلفيات اتفرّغت بأداة rembg على الجهاز، من غير تعديل في شكل السكوتر.

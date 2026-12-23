@@ -1,11 +1,21 @@
-// node check.mjs → بيراجع ملف المعرض والكتالوج والصور وحسبة القسط
-import assert from 'node:assert'; import { existsSync, readFileSync } from 'node:fs'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
+// node check.mjs → بيراجع ملف المعرض والكتالوج والصور والحسابات والصفحات المتولّدة
+import assert from 'node:assert'; import { existsSync, readFileSync, statSync } from 'node:fs'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url'; import { join, dirname } from 'node:path';
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
-const { SCOOTERS, stockOf, monthly } = await import('./js/data.js'), w = {}; vm.runInNewContext(readFileSync('shop.js', 'utf8'), { window: w }); const S = w.SHOP;
+const { stockOf, monthly, searchText, matches, num } = await import('./js/data.js'), { PHOTOS } = await import('./js/photos.js'), w = {}; vm.runInNewContext(readFileSync('shop.js', 'utf8'), { window: w }); const S = w.SHOP, stock = stockOf(S);
 assert.deepEqual(monthly(100000, 20000, 12, 0.25), { left: 80000, month: 8334, total: 120008 });
-const stock = stockOf(S); assert.equal(new Set(stock.map(s => s.id)).size, stock.length, 'موديل مكرر في stock');
-for (const s of SCOOTERS) { assert(s.price > 0 && s.colors.every(c => c.n && /^#[\da-f]{6}$/i.test(c.paint)), s.id); for (const f of [`img/${s.id}.webp`, `img/${s.id}-side.webp`]) assert(existsSync(f), `صورة ناقصة ${f}`); }
-const { PHOTOS } = await import('./js/photos.js');
-if (S.photos) for (const s of stock) for (const c of PHOTOS[s.id]) for (const f of [...Object.values(c.views), c.side].filter(Boolean)) assert(existsSync(`photos/${f}.webp`), `صورة ناقصة photos/${f}`);
-assert(S.demo || /^20\d{10}$/.test(S.whatsapp), 'رقم واتساب لازم يبقى 20 وبعدها 10 أرقام'); assert(!S.installment || (S.installment.minDown < 0.8 && S.installment.months.length), 'نظام التقسيط غلط');
-console.log(`✓ ${S.name}: ${stock.length} موديل، كله تمام`);
+assert.equal(new Set(stock.map(s => s.slug)).size, stock.length, 'موديل مكرر في stock');
+for (const s of stock) { assert(s.price > 0 && ['petrol', 'electric'].includes(s.fuel) && (s.watt || s.cc), s.id); for (const c of PHOTOS[s.id]) for (const f of [...Object.values(c.views), c.side].filter(Boolean)) for (const p of [`photos/${f}.webp`, `photos/t/${f}.webp`, `photos/og/${f}.jpg`]) assert(existsSync(p), `صورة ناقصة ${p}، شغّل tools/images.py`); }
+const ask = q => stock.filter(s => matches(searchText(s), q)).map(s => s.id);
+if (stock.length === 14) for (const [q, id] of [['افيا', 'avia'], ['أفيا', 'avia'], ['VESPA', 'vespa'], ['جيت ١٤', 'jet14'], ['jet 14', 'jet14'], ['x-road', 'xroad'], ['كيواى كيت كهرباء', 'keet'], ['فيجورى', 'lancer']]) assert.deepEqual(ask(q), [id], `بحث «${q}»: ${ask(q)}`);
+assert.equal(ask('كهرباء').length, stock.filter(s => s.fuel === 'electric').length); assert.equal(ask('حاجة مش موجودة').length, 0);
+assert(S.demo || /^20\d{10}$/.test(S.whatsapp), 'رقم واتساب لازم يبقى 20 وبعدها 10 أرقام'); assert(S.url.startsWith('https://') && S.url.endsWith('/'), 'url لازم يبدأ بـhttps وينتهي بـ/'); assert(!S.installment || (S.installment.minDown < 0.8 && S.installment.months.length), 'نظام التقسيط غلط');
+const pages = [...readFileSync('sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1].slice(S.url.length)), titles = new Set(), descs = new Set();
+for (const p of pages) {
+  const h = readFileSync(`${p}index.html`, 'utf8'), title = h.match(/<title>(.*?)<\/title>/)[1], desc = h.match(/name="description" content="(.*?)"/)[1]; titles.add(title); descs.add(desc);
+  assert(title.length <= 75 && desc.length >= 70 && desc.length <= 170, `طول العنوان أو الوصف ${p}: ${title.length}/${desc.length}`); assert.equal((h.match(/<h1/g) ?? []).length, 1, `h1 ${p}`); assert(h.includes(`rel="canonical" href="${S.url}${p}"`), p); assert(!/undefined|NaN|\[object/.test(h), `قيمة ناقصة في ${p}`); assert.equal(h.includes('noindex'), !!S.demo);
+  const ld = JSON.parse(h.match(/ld\+json">(.*?)<\/script>/)[1]); assert(ld['@graph'].length > 1);
+  for (const [, u] of h.matchAll(/(?:href|src)="([^"#]+?)(?:#[^"]*)?"/g)) { if (/^(https?:|data:|tel:)/.test(u)) continue; const f = join(dirname(`${p}index.html`), u); assert(existsSync(f) && (!statSync(f).isDirectory() || existsSync(join(f, 'index.html'))), `لينك مكسور في ${p}: ${u}`); }
+}
+for (const s of stock) assert(readFileSync(`scooters/${s.slug}/index.html`, 'utf8').includes(num(s.price)), `سعر قديم في صفحة ${s.id}، شغّل node build.mjs`);
+assert.equal(titles.size, pages.length, 'عنوان مكرر'); assert.equal(descs.size, pages.length, 'وصف مكرر'); assert.equal(pages.length, stock.length + 1 + new Set(stock.map(s => s.fuel)).size);
+console.log(`✓ ${S.name}: ${stock.length} موديل، ${pages.length} صفحة، كله تمام`);

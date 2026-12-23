@@ -1,0 +1,23 @@
+# ركن السكوتر
+
+> سكوترات كهرباء وبنزين في المنصورة، مصر. الأسعار بالجنيه المصري واسترشادية، آخر مراجعة ديسمبر 2026. الموقع نسخة تجريبية.
+
+## سكوتر كهرباء
+
+- [أفيا كهرباء 800 وات (Avia Avia 800W)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/avia-electric-800w/): 26,000 جنيه. سكوتر كهرباء خفيف للمشاوير القريبة: موتور 800 وات ومدى لحد 55 كيلو. فيه سبت قدام، وبدالات تكمّل بيها لو الشحن خلص.
+- [فيجوري لانسر كهرباء 2000 وات (Vigorey Lancer)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/vigorey-lancer-2000w/): 46,000 جنيه. من أكتر السكوترات الكهرباء انتشارًا في الإعلانات المصرية. موتور 2000 وات وسرعة حوالي 70 كم/س. السعر هنا لنسخة الليثيوم، ونسخة البطاريات العادية أرخص.
+- [كيواي كيت كهرباء 3000 وات (Keeway Keet Electric)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/keeway-keet-electric-3000w/): 50,500 جنيه. أقوى سكوتر كهرباء في القايمة: 3000 وات وسرعة لحد 80 كم/س. بيمشي من 60 لـ85 كيلو بالشحنة، وبطاريته الليثيوم بتتفك وتتشحن في البيت.
+- [إليكتريك بول نيو تانك كهرباء 2500 وات (Electric Bull New Tank)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/electric-bull-new-tank-2500w/): 60,000 جنيه. ماكسي سكوتر كهرباء بزجاج أمامي عالي وبطارية ليثيوم 72 فولت. سرعته لحد 80 كم/س ومداه من 65 لـ70 كيلو، وفيه نظام مانع انزلاق.
+
+## سكوتر بنزين
+
+- [كيواي كيت 150 سي سي (Keeway Kit)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/keeway-kit-150/): 50,000 جنيه. أرخص سكوتر بنزين في القايمة ومعمول للشغل: حامل قدام وحامل ورا وكاوتش خشن وكشافات كبيرة. اختيار شائع للديليفري.
+- [أوربت 2 150 سي سي (SYM Orbit II)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/sym-orbit-2-150/): 59,900 جنيه. أخف وأوطى سكوتر بنزين في القايمة: 100 كيلو وكرسي على ارتفاع 74 سم. رجلك بتوصل الأرض بسهولة، وده بيخليه مناسب لأول سكوتر.
+- [كيواي إكس رود 200 سي سي (Keeway X-Road)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/keeway-x-road-200/): 62,000 جنيه. أرخص 200 سي سي في القايمة، بشكل مغامرة: كشافات ضباب وحماية حديد على الجنب للطرق المكسّرة.
+- [سيمفوني SR 150 سي سي (SYM Symphony SR)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/sym-symphony-sr-150/): 79,900 جنيه. النسخة الأخف والأرخص من عيلة سيمفوني. عجل 16 على الناحيتين وديسك قدام وورا، ووزنه 116 كيلو فسهل في الزحمة والركن.
+- [سيمفوني ST 200 سي سي (SYM Symphony ST)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/sym-symphony-st-200/): 83,900 جنيه. سكوتر مدينة بأرضية مستوية وعجلة أمامية مقاس 16، فبيعدّي على المطبات والحفر بهدوء أكتر من السكوترات أم عجل صغير. فراملُه ديسك قدام وورا مع ABS في نسخة 2023.
+- [بينيلي كافينيرو 150 سي سي (Benelli Caffenero)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/benelli-caffenero-150/): 87,000 جنيه. سكوتر مدينة بعجل 16 وتبريد مية وزجاج أمامي طويل. موتوره 13 حصان، تاني أقوى موتور بنزين في القايمة بعد الزونتس.
+- [كيواي فيستا 200 سي سي (Keeway Vieste)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/keeway-vieste-200/): 89,000 جنيه. ماكسي سكوتر بزجاج أمامي عالي وكرسي على درجتين. تانك 9.5 لتر من أكبر التنكات في فئته، فبتموّن مرات أقل. الموتور الفعلي 171.7 سي سي وبيتباع باسم 200.
+- [جيت 14 200 سي سي (SYM Jet 14)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/sym-jet-14-200/): 101,900 جنيه. السكوتر السبور من SYM: خطوط حادة وأرضية مستوية مع بعض. الموتور الفعلي 169 سي سي حقن وبيتباع باسم 200، والفرامل ديسك على العجلتين.
+- [زونتس X150 (Zontes X150)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/zontes-x150/): 103,500 جنيه. أقوى سكوتر بنزين في القايمة رغم إنه 150 سي سي: 17.7 حصان بتبريد مية وحقن Bosch، ووزنه 108 كيلو بس. ومعاه ABS على العجلتين وتانك 11 لتر.
+- [فيسبا بريمافيرا 150 سي سي (Vespa Primavera)](https://amrahmed2850-ship-it.github.io/scooter-showroom/scooters/vespa-primavera-150/): 298,500 جنيه. الفيسبا الكلاسيك بموتور 150 حقن. جسمها صاج مش بلاستيك، وده سبب كبير في سعرها وفي إن شكلها بيعيش. استهلاكها المعلن 2.5 لتر لكل 100 كيلو.

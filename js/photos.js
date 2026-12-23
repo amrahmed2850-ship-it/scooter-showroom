@@ -17,4 +17,10 @@ export const PHOTOS = {
   caffenero: [{ n: 'أبيض', paint: '#eef0f1', views: { s: 'caffenero-w-s', f: 'caffenero-w-f' } }, { n: 'برتقالي', paint: '#ee5a22', views: { s: 'caffenero-o-s' } }],
   orbit: [{ n: 'أبيض', paint: '#f1f2f3', views: { ql: 'orbit-w-ql' } }, { n: 'أحمر', paint: '#b5161f', views: { ql: 'orbit-r-ql' } }, { n: 'أسود', paint: '#23252a', views: { ql: 'orbit-k-ql' } }, { n: 'رمادي', paint: '#55585c', views: { ql: 'orbit-g-ql' } }],
   xroad: [{ n: 'أخضر', paint: '#4f6a4c', views: { q: 'xroad-g-q' } }, { n: 'أحمر', paint: '#b5161f', views: { f: 'xroad-r-f' } }, { n: 'أسود', paint: '#23252a', views: { q: 'xroad-k-q' } }],
+  keet: [{ n: 'أسود', paint: '#33353a', side: 'keet-k-l', views: { q: 'keet-k-q', ql: 'keet-k-ql', l: 'keet-k-l' } }],
+  tank: [{ n: 'أزرق', paint: '#7d9fc0', views: { s: 'tank-b-s' } }, { n: 'أبيض', paint: '#e6e8ea', views: { ql: 'tank-w-ql' } }],
+  lancer: [{ n: 'أزرق', paint: '#2448b8', views: { ql: 'lancer-b-ql' } }],
+  avia: [{ n: 'أبيض', paint: '#ecebe4', views: { q: 'avia-w-q' } }],
 };
+/** أول صورة للموديل، أو صورة الجنب للمقارنة */
+export const pic = (id, side) => { const c = PHOTOS[id][0]; return side && c.side || Object.values(c.views)[0]; };
