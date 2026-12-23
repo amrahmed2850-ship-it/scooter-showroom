@@ -1,15 +1,20 @@
 // node build.mjs → بيولّد كل صفحات الموقع من shop.js وjs/data.js. متعدّلش ملفات الـHTML بإيدك.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
-import { stockOf, num, motor, rangeOf, searchText, FUEL, CHECKED, priceWord, NOPRICE, byPrice } from './js/data.js'; import { PHOTOS, pic } from './js/photos.js'; import { content, ELECTRIC_LICENSE } from './content.mjs';
+import { stockOf, num, motor, rangeOf, specsOf, searchText, FUEL, CHECKED, priceWord, NOPRICE, byPrice } from './js/data.js'; import { PHOTOS, pic } from './js/photos.js'; import { content, ELECTRIC_LICENSE } from './content.mjs';
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
+const BLUR = JSON.parse(readFileSync('tools/blur.json', 'utf8'));
 const w = {}; vm.runInNewContext(readFileSync('shop.js', 'utf8'), { window: w }); const S = w.SHOP, list = stockOf(S);
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), abs = p => new URL(p, S.url).href;
-const path = s => `scooters/${s.slug}/`, tint = s => `color-mix(in oklab,${PHOTOS[s.id][0].paint} 34%,var(--base,#e9e7e1))`, full = s => `${s.ar}${/كهرباء/.test(s.ar) || s.fuel === 'petrol' ? '' : ' كهرباء'}${s.ar.includes(s.cc) || !motor(s) ? '' : ` ${motor(s)}`}`;
+const path = s => `scooters/${s.slug}/`, tint = s => `color-mix(in oklab,${PHOTOS[s.id][0].paint} 24%,var(--base,#dfe8f1))`, full = s => `${s.ar}${/كهرباء/.test(s.ar) || s.fuel === 'petrol' ? '' : ' كهرباء'}${s.ar.includes(s.cc) || !motor(s) ? '' : ` ${motor(s)}`}`;
 const cheap = f => list.filter(s => s.fuel === f).sort(byPrice()), of = f => list.filter(s => s.fuel === f);
 const kinds = ['electric', 'petrol'].filter(f => of(f).length);
 const egp = n => n ? `${num(n)} <small>جنيه</small>` : NOPRICE, sub = s => [FUEL[s.fuel], motor(s)].filter(Boolean).join(' · ');
 
 // ---------- أجزاء مشتركة ----------
+const icon = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, CHAT = icon('M7.9 20A9 9 0 1 0 4 16.1L2 22Z');
+// النسخة المموّهة بتملا مكان الصورة لحد ما تحمّل، وبعدها بتتشال. ولو التحميل وقع بيتعاد مرة
+const thumb = (s, root, alt, w, h) => `<img src="${root}photos/t/${pic(s.id)}.webp" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" style="background:url(data:image/webp;base64,${BLUR[pic(s.id)]}) center/contain no-repeat" onload="this.removeAttribute('style')" onerror="this.onerror=null;setTimeout(()=>this.src=this.src,1500)">`;
+const FONTS = 'https://fonts.googleapis.com/css2?family=Changa:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap'; // بيتحمّل من غير ما يعطّل ظهور الصفحة
 const page = ({ dir, title, desc, img, ld, body, id = '', extra = '' }) => {
   const root = '../'.repeat(dir.split('/').length - 1), url = abs(dir), html = `<!doctype html>
 <html lang="ar" dir="rtl">
@@ -20,7 +25,7 @@ const page = ({ dir, title, desc, img, ld, body, id = '', extra = '' }) => {
 <meta property="og:type" content="website"><meta property="og:locale" content="ar_EG"><meta property="og:site_name" content="${esc(S.name)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${abs(`photos/og/${img}.jpg`)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2314161a' stroke-width='7'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="${FONTS}" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="${FONTS}"></noscript>
 <link rel="stylesheet" href="${root}style.css">${S.theme ? `\n<link rel="stylesheet" href="${root}${S.theme}">` : ''}
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>
 </head>
@@ -33,7 +38,7 @@ ${S.notice ? `<p class="notice">${esc(S.notice)}</p>\n` : ''}<header><a class="l
 ${body(root)}
 </main>
 <footer id="visit"><div class="foot">
-<div class="shop"><h2>${esc(S.name)}</h2>${S.slogan ? `<p class="slogan">${esc(S.slogan)}</p>` : ''}${(S.branches ?? [`${S.city}، ${S.address}`]).map(b => `<p>${esc(b)}</p>`).join('')}<p>${esc(S.hours)}</p><button class="cta" id="hello">كلّمنا على واتساب</button>${contact && `<div class="links">${contact}</div>`}</div>
+<div class="shop"><h2>${esc(S.name)}</h2>${S.slogan ? `<p class="slogan">${esc(S.slogan)}</p>` : ''}${(S.branches ?? [`${S.city}، ${S.address}`]).map(b => `<p>${esc(b)}</p>`).join('')}<p>${esc(S.hours)}</p><button class="cta" id="hello">${CHAT}كلّمنا على واتساب</button>${contact && `<div class="links">${contact}</div>`}</div>
 ${kinds.map(f => `<nav class="${f}" aria-label="سكوترات ${FUEL[f]}"><h3><a href="${root}${f}/">سكوتر ${FUEL[f]}</a></h3>${of(f).slice(0, 8).map(s => `<a href="${root}${path(s)}">${s.ar}</a>`).join('')}${of(f).length > 8 ? `<a class="all" href="${root}${f}/">كل الـ${of(f).length} موديل</a>` : ''}</nav>`).join('\n')}
 <nav aria-label="معلومات ومساعدة"><h3>معلومات تهمك</h3>${help.map(([d, t]) => `<a href="${root}${d}"${dir === d ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
 </div><p class="fine legal">${legal}</p><p class="fine">الأسعار استرشادية وآخر مراجعة ليها ${CHECKED}. الصور للعرض التجريبي وحقوقها لأصحابها، واللون والتفاصيل ممكن تختلف عن الموجود في المعرض. أسماء الماركات ملك أصحابها.</p></footer>
@@ -45,22 +50,21 @@ ${kinds.map(f => `<nav class="${f}" aria-label="سكوترات ${FUEL[f]}"><h3><
 };
 const out = (t, href) => `<a class="out" href="${esc(href)}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
 const contact = `${S.phones.map(p => out(`اتصل <bdi>${p}</bdi>`, `tel:${p}`)).join('')}${S.map ? out('المكان على الخريطة', S.map) : ''}${Object.entries({ tiktok: 'تيك توك', facebook: 'فيسبوك', instagram: 'إنستجرام' }).filter(([k]) => S.social[k]).map(([k, t]) => out(t, S.social[k])).join('')}`;
-const card = (s, root) => `<li class="card" data-fuel="${s.fuel}" data-price="${s.price ?? ''}" data-s="${esc(searchText(s))}"><a href="${root}${path(s)}"><span class="shot" style="background:color-mix(in oklab,${PHOTOS[s.id][0].paint} 34%,var(--shot,#d6d3c9))"><img src="${root}photos/t/${pic(s.id)}.webp" alt="${esc(`سكوتر ${full(s)}`)}" width="560" height="400" loading="lazy"></span><strong>${s.ar}</strong><span class="sub">${sub(s)}</span><span class="cost">${egp(s.price)}</span></a></li>`;
+const card = (s, root) => `<li class="card" data-fuel="${s.fuel}" data-price="${s.price ?? ''}" data-s="${esc(searchText(s))}"><a href="${root}${path(s)}"><span class="shot" style="--p:${PHOTOS[s.id][0].paint}">${thumb(s, root, `سكوتر ${full(s)}`, 560, 400)}</span><strong>${s.ar}</strong><span class="sub">${sub(s)}</span><span class="cost${s.price ? '' : ' ask'}">${egp(s.price)}</span></a></li>`;
 const grid = (items, root, fuels) => `<div class="bar">${fuels ? `<div class="seg" id="fuel" role="group" aria-label="نوع السكوتر"><button data-f="" aria-pressed="true">الكل</button><button data-f="electric" aria-pressed="false">كهرباء</button><button data-f="petrol" aria-pressed="false">بنزين</button></div>` : ''}<label for="sort">الترتيب</label><select id="sort">${fuels === false ? '' : '<option value="">ترتيب المعرض</option>'}<option value="1">من الأقل سعرًا</option><option value="-1">من الأغلى سعرًا</option></select><p id="count" role="status">${items.length} سكوتر</p></div>
 <ul class="grid" id="grid">${items.map(s => card(s, root)).join('\n')}</ul>
 <button class="cta" id="rest" hidden>اعرض الباقي</button>
 <p class="none" id="none" hidden>مفيش سكوتر بالاسم ده. <button id="clear">اعرض الكل</button></p>`;
 const stage = (s, root, home) => `<section class="stage${home ? ' home' : ''}" style="--tint:${tint(s)}" aria-label="عرض السكوتر">
-<p class="ghost" id="ghost" dir="ltr" aria-hidden="true" style="--n:${Math.max(s.name.length, 6)}">${s.name}</p>
-<div class="view"><img id="still" src="${root}photos/${pic(s.id)}.webp" alt="${esc(`سكوتر ${full(s)}`)}" width="1400" height="1000" fetchpriority="high" draggable="false"><p class="hint" id="hint">اسحب عشان تلفّه</p></div>
+<div class="view"><p class="ghost" id="ghost" dir="ltr" aria-hidden="true" style="--n:${Math.max(s.name.length, 6)}">${s.name}</p><img id="still" src="${root}photos/t/${pic(s.id)}.webp" alt="${esc(`سكوتر ${full(s)}`)}" width="1400" height="1000" fetchpriority="high" draggable="false"></div>
 <div class="info">${home ? `<h1 class="site">سكوترات كهرباء وبنزين في ${esc(S.city)}</h1>` : ''}<p class="kind" id="kind">${s.brand} · ${FUEL[s.fuel]}</p>${home ? '<p class="name" id="name">' : '<h1 class="name" id="name">'}${s.ar}${home ? '</p>' : '</h1>'}<p class="line" id="line">${s.line}</p>
-<dl class="specs" id="specs"></dl><fieldset class="colors"><legend>اللون: <span id="cname"></span></legend><div id="colors"></div></fieldset></div>
-<div class="buy"><div class="plate"><span id="plabel">${priceWord(s)}</span><strong id="price">${egp(s.price)}</strong></div><p class="note" id="note" hidden></p>${home ? `<a class="more" id="more" href="${root}${path(s)}">كل التفاصيل</a>` : ''}<button class="cta" id="ask">احجز معاينة على واتساب</button></div>
-<div class="tools" role="group" aria-label="زوايا العرض"></div>${home ? '\n<div class="rail" id="rail" role="group" aria-label="اختار الموديل"></div>' : ''}
+<dl class="specs" id="specs">${specsOf(s).map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl><fieldset class="colors"><legend>اللون: <span id="cname"></span></legend><div id="colors"></div></fieldset></div>
+<div class="buy"><div class="plate"><span id="plabel">${priceWord(s)}</span><strong id="price">${egp(s.price)}</strong></div><p class="note" id="note" hidden></p>${home ? `<a class="more" id="more" href="${root}${path(s)}">كل التفاصيل</a>` : ''}<button class="cta" id="ask">${CHAT}احجز معاينة على واتساب</button></div>
+<div class="tools" id="tools" role="group" aria-label="زوايا العرض" hidden><button type="button" id="prev" aria-label="الزاوية اللي قبلها">${icon('m9 18 6-6-6-6')}</button><span id="angle" role="status"></span><button type="button" id="next" aria-label="الزاوية اللي بعدها">${icon('m15 18-6-6 6-6')}</button></div>${home ? `\n<div class="rail" id="rail" role="group" aria-label="اختار الموديل">${list.slice(0, 14).map(x => `<button type="button" data-id="${x.id}" aria-pressed="${x === s}">${thumb(x, root, '', 112, 80)}${x.ar}</button>`).join('')}</div>` : ''}
 </section>`;
 const pay = one => S.installment ? `<section class="wrap pay" id="pay"><div><h2>القسط كام في الشهر؟</h2><p class="lead" id="paylead"></p><div${one ? ' hidden' : ''}><label for="pm">الموديل</label><select id="pm"></select></div>
 <label for="down">المقدم: <output id="dout" for="down"></output></label><input type="range" id="down" step="500"><fieldset><legend>المدة بالشهور</legend><div class="months" id="months"></div></fieldset></div>
-<div class="bill" aria-live="polite"><span>القسط الشهري</span><strong id="mout"></strong><dl id="bill"></dl><button class="cta" id="askpay">ابعت الحسبة للمعرض</button></div></section>` : '';
+<div class="bill" aria-live="polite"><span>القسط الشهري</span><strong id="mout"></strong><dl id="bill"></dl><button class="cta" id="askpay">${CHAT}ابعت الحسبة للمعرض</button></div></section>` : '';
 const review = r => `<li><figure>${r.stars ? `<p class="stars" role="img" aria-label="${r.stars} من 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</p>` : ''}<blockquote>${esc(r.text)}</blockquote><figcaption><strong>${esc(r.name)}</strong>${r.bike ? `<span>اشترى ${list.find(s => s.id === r.bike)?.ar ?? esc(r.bike)}</span>` : ''}</figcaption></figure></li>`;
 const slot = `<li class="slot"><figure><p class="stars" aria-hidden="true">☆☆☆☆☆</p><blockquote>هنا هيظهر رأي عميل اشترى من المعرض، بكلامه هو.</blockquote><figcaption><strong>اسم العميل</strong><span>السكوتر اللي اشتراه</span></figcaption></figure></li>`;
 const reviews = S.reviews?.length || S.demo ? `<section class="wrap reviews" id="reviews"><h2>آراء عملاء المعرض</h2><p class="lead">${S.reviews?.length ? 'كلام ناس اشترت من المعرض، زي ما كتبوه.' : 'المكان جاهز، وهيتملي بآراء عملاء المعرض الحقيقيين.'}</p><ul>${S.reviews?.length ? S.reviews.map(review).join('') : slot.repeat(3)}</ul><button class="cta" id="say">اشتريت من عندنا؟ ابعت رأيك</button></section>` : '';
@@ -90,7 +94,7 @@ page({ dir: '', title: `سكوترات للبيع في ${S.city} كهرباء و
   body: root => `${stage(list[0], root, true)}
 <section class="wrap shelf" id="list"><h2>كل السكوترات</h2>${grid(list, root, e0 && p0 ? true : null)}</section>
 <section class="wrap" id="compare"><h2>حطهم جنب بعض</h2><p class="lead">اختار موديلين وشوف الفرق في السعر والمواصفات.</p>
-<div class="duo"><div><label for="a">الأول</label><select id="a"></select><img id="ia" alt="" width="560" height="400" loading="lazy"></div><div><label for="b">التاني</label><select id="b"></select><img id="ib" alt="" width="560" height="400" loading="lazy"></div></div><table id="table"></table></section>
+<div class="panel"><div class="duo"><div><label for="a">الأول</label><select id="a"></select><img id="ia" alt="" width="560" height="400" loading="lazy"></div><div><label for="b">التاني</label><select id="b"></select><img id="ib" alt="" width="560" height="400" loading="lazy"></div></div><table id="table"></table></div></section>
 ${list.some(s => s.price) ? pay() : ''}
 ${reviews}` });
 
@@ -101,7 +105,7 @@ for (const f of ['electric', 'petrol']) {
   page({ dir: `${f}/`, title: `سكوتر ${t} للبيع في ${S.city}: الأسعار والمواصفات | ${S.name}`, desc: `${intro} صور ومواصفات كاملة وحساب القسط.`, img: pic(lo.id), extra: ' class="plain"',
     ld: [site, crumbs([`سكوتر ${t}`, `${f}/`]), itemList(`سكوتر ${t} في ${S.city}`, items)],
     body: root => `<section class="wrap shelf" id="list"><nav class="crumbs" aria-label="مسار الصفحة"><a href="${root}">الرئيسية</a> / <span>سكوتر ${t}</span></nav><h1>سكوتر ${t} في ${esc(S.city)}</h1><p class="lead">${intro}</p>${grid(items, root, false)}
-<table class="rows"><caption>أسعار ومواصفات سكوتر ${t}، ${CHECKED}</caption><thead><tr><th scope="col">الموديل</th><th scope="col">السعر</th><th scope="col">الموتور</th><th scope="col">${f === 'electric' ? 'المدى' : 'القوة'}</th></tr></thead><tbody>${items.map(s => `<tr><th scope="row"><a href="${root}${path(s)}">${s.ar}</a></th><td>${s.price ? `${num(s.price)} جنيه` : NOPRICE}</td><td>${motor(s) || 'اسأل المعرض'}</td><td>${(f === 'electric' ? rangeOf(s) : s.hp && `${s.hp} حصان`) || 'اسأل المعرض'}</td></tr>`).join('')}</tbody></table></section>` });
+<table class="rows panel"><caption>أسعار ومواصفات سكوتر ${t}، ${CHECKED}</caption><thead><tr><th scope="col">الموديل</th><th scope="col">السعر</th><th scope="col">الموتور</th><th scope="col">${f === 'electric' ? 'المدى' : 'القوة'}</th></tr></thead><tbody>${items.map(s => `<tr><th scope="row"><a href="${root}${path(s)}">${s.ar}</a></th><td>${s.price ? `${num(s.price)} جنيه` : NOPRICE}</td><td>${motor(s) || 'اسأل المعرض'}</td><td>${(f === 'electric' ? rangeOf(s) : s.hp && `${s.hp} حصان`) || 'اسأل المعرض'}</td></tr>`).join('')}</tbody></table></section>` });
 }
 
 // ---------- صفحة كل سكوتر ----------
@@ -122,8 +126,8 @@ for (const s of list) {
       ...(s.own && !S.demo && { offers: { '@type': 'Offer', price: s.price, priceCurrency: 'EGP', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', url: abs(path(s)), seller: { '@id': abs('#dealer') } } }) }, faqLd(qs)],
     body: root => `${stage(s, root)}
 <section class="wrap about"><nav class="crumbs" aria-label="مسار الصفحة"><a href="${root}">الرئيسية</a> / <a href="${root}${s.fuel}/">سكوتر ${t}</a> / <span>${s.ar}</span></nav><h2>${name}: الخلاصة</h2><p class="lead">${s.about}</p>
-<div class="duo why"><div><h3>يعجبك فيه</h3><ul>${s.good.map(x => `<li>${x}</li>`).join('')}</ul></div><div><h3>خد بالك</h3><ul>${s.note.map(x => `<li>${x}</li>`).join('')}</ul></div></div></section>
-<section class="wrap"><h2>كل المواصفات</h2><table class="full"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table></section>
+<div class="duo why panel"><div><h3>يعجبك فيه</h3><ul>${s.good.map(x => `<li>${x}</li>`).join('')}</ul></div><div><h3>خد بالك</h3><ul>${s.note.map(x => `<li>${x}</li>`).join('')}</ul></div></div></section>
+<section class="wrap"><h2>كل المواصفات</h2><table class="full panel"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table></section>
 ${s.price ? pay(true) : ''}
 ${faq(qs)}
 <section class="wrap shelf"><h2>قريب منه</h2><ul class="grid">${near.map(x => card(x, root)).join('\n')}</ul></section>` });

@@ -65,6 +65,8 @@ export const priceWord = s => s.own ? 'سعر المعرض' : !s.price ? 'الس
 export const NOPRICE = 'اسأل عن السعر';
 /** ترتيب بالسعر، واللي من غير سعر دايمًا في الآخر */
 export const byPrice = (dir = 1) => (a, b) => (!a.price - !b.price) || (a.price - b.price) * dir || 0;
+/** المواصفات السريعة اللي جنب الصورة: [العنوان، القيمة] */
+export const specsOf = s => [['الموتور', motor(s)], ['القوة', s.hp && `${s.hp} حصان`], ['السرعة', s.watt && s.speed && `${s.speed} كم/س`], ['المدى', s.range && `${s.range[1]} كم`], ['الوزن', s.kg && `${s.kg} كيلو`], ['البنزين', s.tank && `${s.tank} لتر`]].filter(r => r[1]).map(([t, v]) => [t, v.replace(/ (.+)/, ' <small>$1</small>')]);
 export const rangeOf = s => s.range && (s.range[0] ? `${s.range[0]} إلى ${s.range[1]} كم` : `لحد ${s.range[1]} كم`);
 /** بيوحّد الكتابة العربي عشان «أفيا» تطلع لما تكتب «افيا» */
 export const norm = t => t.toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[-_\s]+/g, ' ').trim();

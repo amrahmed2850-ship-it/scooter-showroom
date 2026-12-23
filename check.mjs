@@ -4,6 +4,7 @@ process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const { stockOf, monthly, searchText, matches, num } = await import('./js/data.js'), { PHOTOS } = await import('./js/photos.js'), w = {}; vm.runInNewContext(readFileSync('shop.js', 'utf8'), { window: w }); const S = w.SHOP, stock = stockOf(S);
 assert.deepEqual(monthly(100000, 20000, 12, 0.25), { left: 80000, month: 8334, total: 120008 });
 assert.equal(new Set(stock.map(s => s.slug)).size, stock.length, 'موديل مكرر في stock');
+const blur = JSON.parse(readFileSync('tools/blur.json', 'utf8')); for (const s of stock) assert(blur[Object.values(PHOTOS[s.id][0].views)[0]], `نسخة مموّهة ناقصة لـ${s.id}، شغّل tools/blur.py`);
 for (const s of stock) { assert((s.price === undefined || s.price > 0) && ['petrol', 'electric'].includes(s.fuel), s.id); for (const c of PHOTOS[s.id]) for (const f of [...Object.values(c.views), c.side].filter(Boolean)) for (const p of [`photos/${f}.webp`, `photos/t/${f}.webp`, `photos/og/${f}.jpg`]) assert(existsSync(p), `صورة ناقصة ${p}، شغّل tools/images.py`); }
 const ask = q => stock.filter(s => matches(searchText(s), q)).map(s => s.id);
 for (const [q, id] of [['افيا', 'avia'], ['أفيا', 'avia'], ['VESPA', 'vespa'], ['جيت ١٤', 'jet14'], ['jet 14', 'jet14'], ['x-road', 'xroad'], ['كيواى كيت كهرباء', 'keet'], ['فيجورى', 'lancer'], ['شاومي ٤ الترا', 'x4ultra'], ['honda', 'pcx'], ['زونتس 368', 'k368'], ['حوا', 'r8']]) if (stock.some(s => s.id === id)) assert(ask(q).includes(id), `بحث «${q}»: ${ask(q)}`);
