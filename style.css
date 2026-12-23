@@ -16,8 +16,8 @@ header nav{display:flex;justify-content:end;gap:clamp(.9rem,2vw,1.8rem);font-wei
 .find{position:relative;display:flex;color:var(--ink);background:#fdfdfb;border:2px solid var(--ink);border-radius:9px}.find input{flex:1;min-width:0;min-height:46px;border:0;background:none;padding:0 .9rem}.find input:focus{outline:0}.find:focus-within{outline:3px solid #ffd166;outline-offset:1px}header a:focus-visible,footer :focus-visible{outline-color:#ffd166}[aria-current=page]{border-color:#fff!important}.find>button{background:var(--ink);color:#fff;font-weight:600;padding:0 1.1rem;border-radius:6px 0 0 6px}
 .hits{position:absolute;inset:calc(100% + 6px) 0 auto;z-index:6;background:#fdfdfb;border:2px solid var(--ink);border-radius:9px;overflow:hidden}.hits a{display:flex;align-items:center;gap:.7rem;padding:.35rem .8rem;text-decoration:none}.hits a+a{border-top:1px solid #dedbd2}.hits a:hover,.hits a:focus-visible{background:var(--paper);outline-offset:-3px}.hits span{flex:1;font-weight:500}.hits b{font-weight:600;font-size:.95rem;white-space:nowrap}.hits p{padding:.8rem}
 .stage{position:relative;height:calc(100svh - 72px);min-height:600px;background:var(--tint);transition:background .5s;overflow:hidden;isolation:isolate}
-.ghost{position:absolute;z-index:-1;inset:0;top:1.5rem;height:max-content;text-align:center;font-weight:800;white-space:nowrap;font-size:min(calc(150vw / var(--n,10)),46svh);letter-spacing:-.03em;color:color-mix(in oklab,var(--tint) 55%,#fff);transition:color .5s}
-.view{position:absolute;inset:12px 0 132px}
+.ghost{position:absolute;z-index:-1;inset:1.1rem 0 auto;text-align:center;font-weight:800;white-space:nowrap;font-size:min(calc(65vw / var(--n,10)),19svh);line-height:1;letter-spacing:-.02em;color:var(--plate)}
+.view{position:absolute;inset:clamp(48px,9svh,84px) 0 132px}
 .view img{width:100%;height:100%;object-fit:contain;padding:0 max(1rem,24vw);user-select:none;touch-action:pan-y;cursor:grab}
 [hidden]{display:none!important}
 .hint{position:absolute;inset:auto 0 .2rem;text-align:center;font-size:.9rem;color:var(--soft);pointer-events:none;transition:opacity .4s}
@@ -75,13 +75,15 @@ h3{font:700 1.15rem/1.5 Alexandria,Tahoma,sans-serif}
 .plain .shelf{padding-top:2.5rem}.crumbs{color:#4b4f57;margin-bottom:.8rem}.crumbs a{display:inline-block;padding:.3rem 0}
 .rows,.full{margin-top:3rem;text-align:start}.full{margin-top:1.4rem;max-width:760px}.rows caption{text-align:start;font:700 1.15rem/1.5 Alexandria,Tahoma,sans-serif;padding-bottom:.6rem}.rows td,.rows th,.full td,.full th{text-align:start}.rows thead th{color:#4b4f57}.rows tbody th{font-weight:600;color:inherit}.full th{width:38%}
 .why{align-items:start}.why ul{padding-inline-start:1.2rem;margin-top:.4rem}.why li{margin:.3rem 0}
+.reviews ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem}.reviews figure{height:100%;margin:0;display:flex;flex-direction:column;background:#fdfdfb;border-radius:12px;padding:1.4rem}.reviews blockquote{margin:.4rem 0 1.2rem;padding:0;background:none;font-size:1.08rem}.reviews figcaption{margin-top:auto}.reviews figcaption span{display:block;color:#4b4f57;font-size:.95rem}.stars{color:#a65f00;font-size:1.25rem;letter-spacing:.12em}.reviews .cta{width:auto;margin-top:1.4rem;padding-inline:1.6rem}
+.slot figure{background:none;border:2px dashed #9b988e;color:#4b4f57}.slot .stars{color:inherit}
 .faq{max-width:1120px}.faq h2{margin-bottom:1.4rem}.faq h3{border-top:1px solid #c9c6bd;padding-top:1rem}.faq p{max-width:70ch;padding:.3rem 0 1.2rem}
 .stage:not(.home){height:calc(88svh - 72px);min-height:540px}.stage:not(.home) .view{inset-block-end:20px}.stage:not(.home) .buy{bottom:7svh}
 @media (max-width:860px){
   .stage:not(.home){height:auto}.stage:not(.home) .view{inset:auto}
   html{scroll-padding-top:16px}header{position:relative;grid-template-columns:auto 1fr;gap:.2rem 1rem;padding-block:.3rem .8rem}.find{grid-column:1/-1;order:3}
-  .stage{height:auto;min-height:0;display:grid;padding-top:12px;overflow:clip}
-  .ghost{top:14px;font-size:calc(150vw / var(--n,10))}
+  .stage{height:auto;min-height:0;display:grid;padding-top:52px;overflow:clip}
+  .ghost{top:14px;font-size:min(calc(140vw / var(--n,10)),76px)}
   .view{position:relative;inset:auto;height:min(46svh,96vw);min-height:270px}
   .rail{position:static;order:1;height:112px}.rail button{flex-basis:104px}.rail img{height:66px;width:92px}
   .tools{position:static;display:flex;justify-content:center;padding:.3rem .5rem .8rem}.tools button{min-width:44px;padding:0 .55rem;white-space:nowrap}

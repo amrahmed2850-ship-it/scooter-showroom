@@ -8,6 +8,7 @@ for (const s of stock) { assert(s.price > 0 && ['petrol', 'electric'].includes(s
 const ask = q => stock.filter(s => matches(searchText(s), q)).map(s => s.id);
 if (stock.length === 14) for (const [q, id] of [['افيا', 'avia'], ['أفيا', 'avia'], ['VESPA', 'vespa'], ['جيت ١٤', 'jet14'], ['jet 14', 'jet14'], ['x-road', 'xroad'], ['كيواى كيت كهرباء', 'keet'], ['فيجورى', 'lancer']]) assert.deepEqual(ask(q), [id], `بحث «${q}»: ${ask(q)}`);
 assert.equal(ask('كهرباء').length, stock.filter(s => s.fuel === 'electric').length); assert.equal(ask('حاجة مش موجودة').length, 0);
+for (const r of S.reviews ?? []) assert(r.name && r.text && (!r.stars || (Number.isInteger(r.stars) && r.stars >= 1 && r.stars <= 5)) && (!r.bike || stock.some(s => s.id === r.bike)), `رأي ناقص أو غلط: ${r.name}`);
 assert(S.demo || /^20\d{10}$/.test(S.whatsapp), 'رقم واتساب لازم يبقى 20 وبعدها 10 أرقام'); assert(S.url.startsWith('https://') && S.url.endsWith('/'), 'url لازم يبدأ بـhttps وينتهي بـ/'); assert(!S.installment || (S.installment.minDown < 0.8 && S.installment.months.length), 'نظام التقسيط غلط');
 const pages = [...readFileSync('sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1].slice(S.url.length)), titles = new Set(), descs = new Set();
 for (const p of pages) {

@@ -59,6 +59,9 @@ const stage = (s, root, home) => `<section class="stage${home ? ' home' : ''}" s
 const pay = one => S.installment ? `<section class="wrap pay" id="pay"><div><h2>القسط كام في الشهر؟</h2><p class="lead" id="paylead"></p><div${one ? ' hidden' : ''}><label for="pm">الموديل</label><select id="pm"></select></div>
 <label for="down">المقدم: <output id="dout" for="down"></output></label><input type="range" id="down" step="500"><fieldset><legend>المدة بالشهور</legend><div class="months" id="months"></div></fieldset></div>
 <div class="bill" aria-live="polite"><span>القسط الشهري</span><strong id="mout"></strong><dl id="bill"></dl><button class="cta" id="askpay">ابعت الحسبة للمعرض</button></div></section>` : '';
+const review = r => `<li><figure>${r.stars ? `<p class="stars" role="img" aria-label="${r.stars} من 5">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</p>` : ''}<blockquote>${esc(r.text)}</blockquote><figcaption><strong>${esc(r.name)}</strong>${r.bike ? `<span>اشترى ${list.find(s => s.id === r.bike)?.ar ?? esc(r.bike)}</span>` : ''}</figcaption></figure></li>`;
+const slot = `<li class="slot"><figure><p class="stars" aria-hidden="true">☆☆☆☆☆</p><blockquote>هنا هيظهر رأي عميل اشترى من المعرض، بكلامه هو.</blockquote><figcaption><strong>اسم العميل</strong><span>السكوتر اللي اشتراه</span></figcaption></figure></li>`;
+const reviews = S.reviews?.length || S.demo ? `<section class="wrap reviews" id="reviews"><h2>آراء عملاء المعرض</h2><p class="lead">${S.reviews?.length ? 'كلام ناس اشترت من المعرض، زي ما كتبوه.' : 'المكان جاهز، وهيتملي بآراء عملاء المعرض الحقيقيين.'}</p><ul>${S.reviews?.length ? S.reviews.map(review).join('') : slot.repeat(3)}</ul><button class="cta" id="say">اشتريت من عندنا؟ ابعت رأيك</button></section>` : '';
 const faq = qs => `<section class="wrap faq"><h2>أسئلة بتتسأل كتير</h2>${qs.map(([q, a]) => `<h3>${q}</h3><p>${a}</p>`).join('')}</section>`;
 const faqLd = qs => ({ '@type': 'FAQPage', mainEntity: qs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
 const crumbs = (...c) => ({ '@type': 'BreadcrumbList', itemListElement: [['الرئيسية', ''], ...c].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(p) })) });
@@ -84,6 +87,7 @@ page({ dir: '', title: `سكوترات للبيع في ${S.city} كهرباء و
 <section class="wrap" id="compare"><h2>حطهم جنب بعض</h2><p class="lead">اختار موديلين وشوف الفرق في السعر والمواصفات.</p>
 <div class="duo"><div><label for="a">الأول</label><select id="a"></select><img id="ia" alt="" width="560" height="400" loading="lazy"></div><div><label for="b">التاني</label><select id="b"></select><img id="ib" alt="" width="560" height="400" loading="lazy"></div></div><table id="table"></table></section>
 ${pay()}
+${reviews}
 ${faq(homeQs)}` });
 
 // ---------- كهرباء / بنزين ----------

@@ -11,6 +11,8 @@ const send = text => { if (S.whatsapp) return open(`https://wa.me/${S.whatsapp}?
 const link = s => S.demo ? '' : `\n${new URL(href(s), location.href)}`;
 $('hello').onclick = () => send(`السلام عليكم، شفت موقع ${S.name} وعايز أستفسر.`);
 
+if ($('say')) $('say').onclick = () => send(`السلام عليكم، اشتريت من ${S.name} وده رأيي:\nالاسم:\nالسكوتر:\nرأيي:\nموافق إن الرأي يتنشر على الموقع: نعم / لا`);
+
 // ---------- البحث: اقتراحات في كل الصفحات، وفلترة المعرض في الصفحات اللي فيها معرض ----------
 const cards = $('grid') && [...$('grid').children]; let fuel = '';
 const filter = () => {
