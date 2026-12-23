@@ -6,6 +6,7 @@ const w = {}; vm.runInNewContext(readFileSync('shop.js', 'utf8'), { window: w })
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), abs = p => new URL(p, S.url).href;
 const path = s => `scooters/${s.slug}/`, tint = s => `color-mix(in oklab,${PHOTOS[s.id][0].paint} 34%,#e9e7e1)`, full = s => `${s.ar}${/كهرباء/.test(s.ar) || s.fuel === 'petrol' ? '' : ' كهرباء'}${s.ar.includes(s.cc) ? '' : ` ${motor(s)}`}`;
 const cheap = f => list.filter(s => s.fuel === f).sort((a, b) => a.price - b.price), of = f => list.filter(s => s.fuel === f);
+const kinds = ['electric', 'petrol'].filter(f => of(f).length);
 const egp = n => `${num(n)} <small>جنيه</small>`, priceWord = s => s.own ? 'سعر المعرض' : 'سعر استرشادي';
 
 // ---------- أجزاء مشتركة ----------
@@ -27,13 +28,14 @@ const page = ({ dir, title, desc, img, ld, body, id = '', extra = '' }) => {
 <a class="skip" href="#main">عدّي للمحتوى</a>
 <header><a class="logo" href="${root || './'}">${esc(S.name)}</a>
 <form class="find" id="find" role="search" action="${root || './'}#list"><label class="sr" for="q">ابحث باسم السكوتر</label><input id="q" name="q" type="search" placeholder="ابحث بالاسم: فيسبا، جيت، كهرباء" autocomplete="off"><button>بحث</button><div class="hits" id="hits" hidden></div></form>
-<nav aria-label="أقسام الموقع"><a href="${root}electric/">كهرباء</a><a href="${root}petrol/">بنزين</a><a class="wide" href="${root}#compare">قارن</a><a href="#visit">زورنا</a></nav></header>
+<nav aria-label="أقسام الموقع">${kinds.map(f => `<a href="${root}${f}/"${dir === `${f}/` ? ' aria-current="page"' : ''}>${FUEL[f]}</a>`).join('')}<a class="wide" href="${root}#compare">قارن</a><a href="#visit">زورنا</a></nav></header>
 <main id="main">
 ${body(root)}
-${visit}
 </main>
-<footer><nav aria-label="كل الموديلات">${list.map(s => `<a href="${root}${path(s)}">${s.ar}</a>`).join('')}</nav>
-<p>الأسعار استرشادية وآخر مراجعة ليها ${CHECKED}. الصور للعرض التجريبي وحقوقها لأصحابها، واللون والتفاصيل ممكن تختلف عن الموجود في المعرض. أسماء الماركات ملك أصحابها.</p></footer>
+<footer id="visit"><div class="foot">
+<div class="shop"><h2>${esc(S.name)}</h2><p>${esc(S.city)}، ${esc(S.address)}</p><p>${esc(S.hours)}</p><button class="cta" id="hello">كلّمنا على واتساب</button>${contact && `<div class="links">${contact}</div>`}</div>
+${kinds.map(f => `<nav aria-label="سكوترات ${FUEL[f]}"><h3><a href="${root}${f}/">سكوتر ${FUEL[f]}</a></h3>${cheap(f).map(s => `<a href="${root}${path(s)}">${s.ar}</a>`).join('')}</nav>`).join('\n')}
+</div><p class="fine">الأسعار استرشادية وآخر مراجعة ليها ${CHECKED}. الصور للعرض التجريبي وحقوقها لأصحابها، واللون والتفاصيل ممكن تختلف عن الموجود في المعرض. أسماء الماركات ملك أصحابها.</p></footer>
 <dialog id="dlg"><h2>رسالة الواتساب</h2><p>ده موقع تجريبي. لما تحط رقم المعرض، الزرار هيفتح واتساب بالرسالة دي جاهزة:</p><blockquote id="msg"></blockquote><form method="dialog"><button class="cta">تمام</button></form></dialog>
 <script src="${root}shop.js"></script><script type="module" src="${root}js/app.js"></script>
 </body></html>
@@ -41,7 +43,7 @@ ${visit}
   mkdirSync(dir || '.', { recursive: true }); writeFileSync(`${dir}index.html`, html);
 };
 const out = (t, href) => `<a class="out" href="${esc(href)}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
-const visit = `<section class="wrap visit" id="visit"><div><h2>${esc(S.name)}، ${esc(S.city)}</h2><p>${esc(S.address)}</p><p>${esc(S.hours)}</p></div><div class="links">${S.phones.map(p => out(`اتصل <bdi>${p}</bdi>`, `tel:${p}`)).join('')}${S.map ? out('المكان على الخريطة', S.map) : ''}${Object.entries({ tiktok: 'تيك توك', facebook: 'فيسبوك', instagram: 'إنستجرام' }).filter(([k]) => S.social[k]).map(([k, t]) => out(t, S.social[k])).join('')}<button class="cta" id="hello">كلّمنا على واتساب</button></div></section>`;
+const contact = `${S.phones.map(p => out(`اتصل <bdi>${p}</bdi>`, `tel:${p}`)).join('')}${S.map ? out('المكان على الخريطة', S.map) : ''}${Object.entries({ tiktok: 'تيك توك', facebook: 'فيسبوك', instagram: 'إنستجرام' }).filter(([k]) => S.social[k]).map(([k, t]) => out(t, S.social[k])).join('')}`;
 const card = (s, root) => `<li class="card" data-fuel="${s.fuel}" data-price="${s.price}" data-s="${esc(searchText(s))}"><a href="${root}${path(s)}"><span class="shot" style="background:color-mix(in oklab,${PHOTOS[s.id][0].paint} 34%,#d6d3c9)"><img src="${root}photos/t/${pic(s.id)}.webp" alt="${esc(`سكوتر ${full(s)}`)}" width="560" height="400" loading="lazy"></span><strong>${s.ar}</strong><span class="sub">${FUEL[s.fuel]} · ${motor(s)}</span><span class="cost">${egp(s.price)}</span></a></li>`;
 const grid = (items, root, fuels) => `<div class="bar">${fuels ? `<div class="seg" id="fuel" role="group" aria-label="نوع السكوتر"><button data-f="" aria-pressed="true">الكل</button><button data-f="electric" aria-pressed="false">كهرباء</button><button data-f="petrol" aria-pressed="false">بنزين</button></div>` : ''}<label for="sort">الترتيب</label><select id="sort">${fuels === false ? '' : '<option value="">ترتيب المعرض</option>'}<option value="1">من الأقل سعرًا</option><option value="-1">من الأغلى سعرًا</option></select><p id="count" role="status">${items.length} سكوتر</p></div>
 <ul class="grid" id="grid">${items.map(s => card(s, root)).join('\n')}</ul>
