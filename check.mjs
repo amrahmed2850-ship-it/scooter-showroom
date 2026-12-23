@@ -13,10 +13,11 @@ assert(S.demo || /^20\d{10}$/.test(S.whatsapp), 'رقم واتساب لازم ي
 const pages = [...readFileSync('sitemap.xml', 'utf8').matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1].slice(S.url.length)), titles = new Set(), descs = new Set();
 for (const p of pages) {
   const h = readFileSync(`${p}index.html`, 'utf8'), title = h.match(/<title>(.*?)<\/title>/)[1], desc = h.match(/name="description" content="(.*?)"/)[1]; titles.add(title); descs.add(desc);
-  assert(title.length <= 75 && desc.length >= 70 && desc.length <= 170, `طول العنوان أو الوصف ${p}: ${title.length}/${desc.length}`); assert.equal((h.match(/<h1/g) ?? []).length, 1, `h1 ${p}`); assert(h.includes(`rel="canonical" href="${S.url}${p}"`), p); assert(!/undefined|NaN|\[object/.test(h), `قيمة ناقصة في ${p}`); assert.equal(h.includes('noindex'), !!S.demo);
+  assert(title.length <= 75 && desc.length >= 70 && desc.length <= 170, `طول العنوان أو الوصف ${p}: ${title.length}/${desc.length}`); assert.equal((h.match(/<h1/g) ?? []).length, 1, `h1 ${p}`); assert(h.includes(`rel="canonical" href="${S.url}${p}"`), p); assert(!/undefined|NaN|\[object|\{root\}/.test(h), `قيمة ناقصة في ${p}`); assert.equal(h.includes('noindex'), !!S.demo);
   const ld = JSON.parse(h.match(/ld\+json">(.*?)<\/script>/)[1]); assert(ld['@graph'].length > 1);
   for (const [, u] of h.matchAll(/(?:href|src)="([^"#]+?)(?:#[^"]*)?"/g)) { if (/^(https?:|data:|tel:)/.test(u)) continue; const f = join(dirname(`${p}index.html`), u); assert(existsSync(f) && (!statSync(f).isDirectory() || existsSync(join(f, 'index.html'))), `لينك مكسور في ${p}: ${u}`); }
 }
 for (const s of stock) assert(readFileSync(`scooters/${s.slug}/index.html`, 'utf8').includes(num(s.price)), `سعر قديم في صفحة ${s.id}، شغّل node build.mjs`);
-assert.equal(titles.size, pages.length, 'عنوان مكرر'); assert.equal(descs.size, pages.length, 'وصف مكرر'); assert.equal(pages.length, stock.length + 1 + new Set(stock.map(s => s.fuel)).size);
+assert.equal(titles.size, pages.length, 'عنوان مكرر'); assert.equal(descs.size, pages.length, 'وصف مكرر'); for (const p of ['faq/', 'blog/', 'returns/', 'warranty/', 'terms/', 'privacy/']) assert(pages.includes(p), `صفحة ناقصة: ${p}`);
+assert(!readFileSync('index.html', 'utf8').includes('FAQPage'), 'الأسئلة مكانها صفحة faq بس'); assert(S.demo || (S.commerce && S.tax), 'اكتب السجل التجاري والتسجيل الضريبي في shop.js');
 console.log(`✓ ${S.name}: ${stock.length} موديل، ${pages.length} صفحة، كله تمام`);

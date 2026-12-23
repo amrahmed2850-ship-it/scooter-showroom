@@ -1,6 +1,6 @@
 // node build.mjs → بيولّد كل صفحات الموقع من shop.js وjs/data.js. متعدّلش ملفات الـHTML بإيدك.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'; import vm from 'node:vm'; import { fileURLToPath } from 'node:url';
-import { stockOf, num, motor, rangeOf, searchText, FUEL, CHECKED } from './js/data.js'; import { PHOTOS, pic } from './js/photos.js';
+import { stockOf, num, motor, rangeOf, searchText, FUEL, CHECKED } from './js/data.js'; import { PHOTOS, pic } from './js/photos.js'; import { content, ELECTRIC_LICENSE } from './content.mjs';
 process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const w = {}; vm.runInNewContext(readFileSync('shop.js', 'utf8'), { window: w }); const S = w.SHOP, list = stockOf(S);
 const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), abs = p => new URL(p, S.url).href;
@@ -34,8 +34,9 @@ ${body(root)}
 </main>
 <footer id="visit"><div class="foot">
 <div class="shop"><h2>${esc(S.name)}</h2><p>${esc(S.city)}، ${esc(S.address)}</p><p>${esc(S.hours)}</p><button class="cta" id="hello">كلّمنا على واتساب</button>${contact && `<div class="links">${contact}</div>`}</div>
-${kinds.map(f => `<nav aria-label="سكوترات ${FUEL[f]}"><h3><a href="${root}${f}/">سكوتر ${FUEL[f]}</a></h3>${cheap(f).map(s => `<a href="${root}${path(s)}">${s.ar}</a>`).join('')}</nav>`).join('\n')}
-</div><p class="fine">الأسعار استرشادية وآخر مراجعة ليها ${CHECKED}. الصور للعرض التجريبي وحقوقها لأصحابها، واللون والتفاصيل ممكن تختلف عن الموجود في المعرض. أسماء الماركات ملك أصحابها.</p></footer>
+${kinds.map(f => `<nav class="${f}" aria-label="سكوترات ${FUEL[f]}"><h3><a href="${root}${f}/">سكوتر ${FUEL[f]}</a></h3>${cheap(f).map(s => `<a href="${root}${path(s)}">${s.ar}</a>`).join('')}</nav>`).join('\n')}
+<nav aria-label="معلومات ومساعدة"><h3>معلومات تهمك</h3>${help.map(([d, t]) => `<a href="${root}${d}"${dir === d ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+</div><p class="fine legal">${legal}</p><p class="fine">الأسعار استرشادية وآخر مراجعة ليها ${CHECKED}. الصور للعرض التجريبي وحقوقها لأصحابها، واللون والتفاصيل ممكن تختلف عن الموجود في المعرض. أسماء الماركات ملك أصحابها.</p></footer>
 <dialog id="dlg"><h2>رسالة الواتساب</h2><p>ده موقع تجريبي. لما تحط رقم المعرض، الزرار هيفتح واتساب بالرسالة دي جاهزة:</p><blockquote id="msg"></blockquote><form method="dialog"><button class="cta">تمام</button></form></dialog>
 <script src="${root}shop.js"></script><script type="module" src="${root}js/app.js"></script>
 </body></html>
@@ -69,7 +70,7 @@ const itemList = (name, items) => ({ '@type': 'ItemList', name, numberOfItems: i
 // بيانات المعرض بتتكتب لجوجل لما يبقى معرض حقيقي بس
 const dealer = S.demo ? [] : [{ '@type': 'MotorcycleDealer', '@id': abs('#dealer'), name: S.name, url: S.url, image: abs(`photos/og/${pic(list[0].id)}.jpg`), telephone: S.phones.map(p => `+2${p}`), address: { '@type': 'PostalAddress', streetAddress: S.address, addressLocality: S.city, addressCountry: 'EG' }, ...(S.map && { hasMap: S.map }), sameAs: Object.values(S.social).filter(Boolean) }];
 const site = { '@type': 'WebSite', '@id': abs('#site'), name: S.name, url: S.url, inLanguage: 'ar-EG' };
-const LICENSE = { petrol: 'أيوه. سكوتر البنزين بيترخّص في المرور كموتوسيكل ومحتاج رخصة قيادة.', electric: 'القواعد بتختلف حسب قوة الموتور، فاسأل وحدة المرور قبل ما تشتري، خصوصًا مع موتور 2000 وات أو أكتر.' };
+const LICENSE = { petrol: 'أيوه. سكوتر البنزين بيترخّص في المرور كموتوسيكل ومحتاج رخصة قيادة.', electric: ELECTRIC_LICENSE };
 
 // ---------- الرئيسية ----------
 const [e0, p0] = [cheap('electric')[0], cheap('petrol')[0]], far = of('electric').filter(s => s.range).sort((a, b) => b.range[1] - a.range[1])[0], says = s => `${full(s)} بسعر ${s.own ? '' : 'استرشادي '}${num(s.price)} جنيه`;
@@ -78,17 +79,19 @@ const homeQs = [
   ...(p0 ? [['أرخص سكوتر بنزين بكام؟', `أرخص سكوتر بنزين عندنا ${says(p0)}، حسب مراجعة ${CHECKED}.`]] : []),
   ...(far ? [['أبعد سكوتر كهرباء بيمشي كام كيلو بالشحنة؟', `${full(far)} بيمشي ${rangeOf(far)} بالشحنة الواحدة حسب بيانات البائع. المدى الفعلي بيقل مع السرعة العالية والوزن الزيادة.`]] : []),
   ...(e0 && p0 ? [['أشتري سكوتر كهرباء ولا بنزين؟', 'الكهرباء أنسب لو مشاويرك جوه المدينة وعندك مكان تشحن فيه كل يوم. البنزين أنسب لو بتسافر أو بتمشي مسافات طويلة، لأن التموين بياخد دقايق والشحن بياخد ساعات.']] : []),
-  ['السكوتر محتاج رخصة؟', `سكوتر البنزين بيترخّص كموتوسيكل ومحتاج رخصة قيادة. أما الكهرباء، ${LICENSE.electric}`],
+  ['السكوتر محتاج رخصة؟', `سكوتر البنزين بيترخّص كموتوسيكل ومحتاج رخصة قيادة. وفي الكهرباء: ${LICENSE.electric}`],
 ];
+const { faq: more, posts, policies } = content({ S, says, num, e0, p0, far, rangeOf });
+const help = [['faq/', 'أسئلة بتتسأل كتير'], ['blog/', 'المدونة'], ...policies.map(p => [p.dir, p.nav])];
+const legal = [['سجل تجاري', S.commerce], ['تسجيل ضريبي', S.tax], ['إيميل', S.email]].filter(([k, v]) => v || (S.demo && k !== 'إيميل')).map(([k, v]) => `${k}: ${v ? `<bdi>${esc(v)}</bdi>` : 'هيتكتب هنا'}`).concat('جهاز حماية المستهلك: <a href="tel:19588"><bdi>19588</bdi></a>').join(' · ');
 page({ dir: '', title: `سكوترات للبيع في ${S.city} كهرباء وبنزين | ${S.name}`, desc: `${list.length} سكوتر كهرباء وبنزين بالصور والأسعار والمواصفات في ${S.city}. ابحث بالاسم، رتّب بالسعر، قارن واحسب القسط.`, img: pic(list[0].id),
-  ld: [site, ...dealer, itemList(`سكوترات للبيع في ${S.city}`, list), faqLd(homeQs)],
+  ld: [site, ...dealer, itemList(`سكوترات للبيع في ${S.city}`, list)],
   body: root => `${stage(list[0], root, true)}
 <section class="wrap shelf" id="list"><h2>كل السكوترات</h2>${grid(list, root, e0 && p0 ? true : null)}</section>
 <section class="wrap" id="compare"><h2>حطهم جنب بعض</h2><p class="lead">اختار موديلين وشوف الفرق في السعر والمواصفات.</p>
 <div class="duo"><div><label for="a">الأول</label><select id="a"></select><img id="ia" alt="" width="560" height="400" loading="lazy"></div><div><label for="b">التاني</label><select id="b"></select><img id="ib" alt="" width="560" height="400" loading="lazy"></div></div><table id="table"></table></section>
 ${pay()}
-${reviews}
-${faq(homeQs)}` });
+${reviews}` });
 
 // ---------- كهرباء / بنزين ----------
 for (const f of ['electric', 'petrol']) {
@@ -124,9 +127,24 @@ ${faq(qs)}
 <section class="wrap shelf"><h2>قريب منه</h2><ul class="grid">${near.map(x => card(x, root)).join('\n')}</ul></section>` });
 }
 
+// ---------- الأسئلة والمدونة والسياسات ----------
+const day = d => new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const trail = (root, ...c) => `<nav class="crumbs" aria-label="مسار الصفحة"><a href="${root}">الرئيسية</a>${c.map(([t, d]) => ` / ${d ? `<a href="${root}${d}">${t}</a>` : `<span>${t}</span>`}`).join('')}</nav>`;
+const parts = (ps, root) => ps.map(([h, t]) => `<h2>${h}</h2>${t}`).join('\n').replaceAll('{root}', root), info = { img: pic(list[0].id), extra: ' class="plain"' };
+const groups = [['قبل ما تختار', homeQs.slice(0, -1)], ...more.map(([h, qs]) => [h, h === 'الترخيص' ? [homeQs.at(-1), ...qs] : qs])];
+page({ ...info, dir: 'faq/', title: `أسئلة بتتسأل كتير عن السكوترات في ${S.city} | ${S.name}`, desc: 'إجابات قصيرة عن أسعار السكوترات والتقسيط والترخيص والضمان والاسترجاع، والفرق بين الكهرباء والبنزين قبل ما تشتري.', ld: [site, crumbs(['أسئلة بتتسأل كتير', 'faq/']), faqLd(groups.flatMap(g => g[1]))],
+  body: root => `<section class="wrap shelf doc">${trail(root, ['أسئلة بتتسأل كتير'])}<h1>أسئلة بتتسأل كتير</h1>${groups.map(([h, qs]) => `<h2>${h}</h2>${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}`).join('\n')}</section>` });
+rmSync('blog', { recursive: true, force: true });
+page({ ...info, dir: 'blog/', title: `مدونة السكوترات: نصايح قبل الشراء وبعده | ${S.name}`, desc: 'مقالات قصيرة تساعدك تختار سكوتر كهرباء أو بنزين، وتفهم الترخيص، وتراجع السكوتر قبل ما تستلمه من المعرض.', ld: [site, crumbs(['المدونة', 'blog/']), { '@type': 'Blog', name: `مدونة ${S.name}`, url: abs('blog/') }],
+  body: root => `<section class="wrap shelf doc">${trail(root, ['المدونة'])}<h1>المدونة</h1><p class="lead">نصايح قصيرة قبل ما تشتري وبعد ما تستلم.</p><ul class="posts">${posts.map(p => `<li><h2><a href="${p.slug}/">${p.title}</a></h2><p>${p.desc}</p><time datetime="${p.date}">${day(p.date)}</time></li>`).join('')}</ul></section>` });
+for (const p of posts) page({ ...info, dir: `blog/${p.slug}/`, title: `${p.title} | ${S.name}`, desc: p.desc, ld: [site, crumbs(['المدونة', 'blog/'], [p.title, `blog/${p.slug}/`]), { '@type': 'BlogPosting', headline: p.title, description: p.desc, datePublished: p.date, inLanguage: 'ar-EG', url: abs(`blog/${p.slug}/`), image: abs(`photos/og/${info.img}.jpg`), author: { '@type': 'Organization', name: S.name, url: S.url } }],
+  body: root => `<article class="wrap shelf doc">${trail(root, ['المدونة', 'blog/'], [p.title])}<h1>${p.title}</h1><time datetime="${p.date}">${day(p.date)}</time><p class="lead">${p.lead}</p>${parts(p.parts, root)}</article>` });
+for (const p of policies) page({ ...info, dir: p.dir, title: `${p.title} | ${S.name}`, desc: p.desc, ld: [site, crumbs([p.title, p.dir])],
+  body: root => `<article class="wrap shelf doc">${trail(root, [p.title])}<h1>${p.title}</h1>${S.demo ? '<p class="draft">نسخة للعرض. صاحب المعرض لازم يراجعها ويوافق عليها قبل ما الموقع يتفتح للزباين.</p>' : ''}<p class="lead">${p.lead}</p>${parts(p.parts, root)}</article>` });
+
 // ---------- ملفات محركات البحث والذكاء الاصطناعي ----------
-const urls = ['', ...['electric', 'petrol'].filter(f => of(f).length).map(f => `${f}/`), ...list.map(path)], today = new Date().toISOString().slice(0, 10);
+const urls = ['', ...['electric', 'petrol'].filter(f => of(f).length).map(f => `${f}/`), ...list.map(path), ...help.map(h => h[0]), ...posts.map(p => `blog/${p.slug}/`)], today = new Date().toISOString().slice(0, 10);
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${abs(u)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${abs('sitemap.xml')}\n`);
-writeFileSync('llms.txt', `# ${S.name}\n\n> سكوترات كهرباء وبنزين في ${S.city}، مصر. الأسعار بالجنيه المصري${list.every(s => s.own) ? '' : ' واسترشادية'}، آخر مراجعة ${CHECKED}.${S.demo ? ' الموقع نسخة تجريبية.' : ''}\n\n${['electric', 'petrol'].filter(f => of(f).length).map(f => `## سكوتر ${FUEL[f]}\n\n${cheap(f).map(s => `- [${full(s)} (${s.brand} ${s.name})](${abs(path(s))}): ${num(s.price)} جنيه. ${s.about}`).join('\n')}`).join('\n\n')}\n`);
+writeFileSync('llms.txt', `# ${S.name}\n\n> سكوترات كهرباء وبنزين في ${S.city}، مصر. الأسعار بالجنيه المصري${list.every(s => s.own) ? '' : ' واسترشادية'}، آخر مراجعة ${CHECKED}.${S.demo ? ' الموقع نسخة تجريبية.' : ''}\n\n${['electric', 'petrol'].filter(f => of(f).length).map(f => `## سكوتر ${FUEL[f]}\n\n${cheap(f).map(s => `- [${full(s)} (${s.brand} ${s.name})](${abs(path(s))}): ${num(s.price)} جنيه. ${s.about}`).join('\n')}`).join('\n\n')}\n\n## معلومات ومساعدة\n\n${[...help.map(([d, t]) => [d, t]), ...posts.map(p => [`blog/${p.slug}/`, p.title])].map(([d, t]) => `- [${t}](${abs(d)})`).join('\n')}\n`);
 console.log(`✓ ${urls.length} صفحة`);
