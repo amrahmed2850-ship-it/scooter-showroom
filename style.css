@@ -70,3 +70,7 @@ dialog{margin:auto;max-width:min(30rem,92vw);border:2px solid var(--ink);border-
 }
 @media (max-width:420px){nav a:first-child{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.photos .view img{padding:0 max(1rem,24vw);user-select:none;touch-action:pan-y;cursor:grab}
+@media(max-width:860px){.photos .view img{padding:0 .5rem}}
+@media(min-width:861px){.photos .tools{display:grid;grid-template-columns:auto auto}}
+@media(max-width:860px){.photos .tools button{min-width:44px;padding:0 .55rem;white-space:nowrap}}
